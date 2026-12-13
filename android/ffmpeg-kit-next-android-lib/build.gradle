@@ -1,6 +1,8 @@
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
-apply plugin: 'org.jetbrains.dokka'
+plugins {
+    id 'com.android.library'
+    id 'kotlin-android'
+    id 'com.vanniktech.maven.publish' version '0.37.0'
+}
 
 base {
     archivesName = "ffmpeg-kit-next"
@@ -14,8 +16,8 @@ android {
 
     defaultConfig {
         minSdk 24
-        versionCode 240902
-        versionName "9.0.2"
+        versionCode 240910
+        versionName project.property('VERSION_NAME')
         consumerProguardFiles "consumer-rules.pro"
     }
 
@@ -49,17 +51,48 @@ android {
         }
     }
 
-    publishing {
-        singleVariant('release') {
-            withSourcesJar()
-        }
-    }
 }
 
-tasks.register('dokkaJavadocJar', Jar) {
-    dependsOn dokkaJavadoc
-    archiveClassifier.set('javadoc')
-    from dokkaJavadoc.outputDirectory
+// Owner-specific values live in gradle.properties so a new maintainer only edits that file.
+def repoUrl = project.property('PUBLISH_REPO_URL').toString()
+def maintainer = project.property('PUBLISH_MAINTAINER').toString()
+
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
+
+    coordinates(project.property('PUBLISH_GROUP').toString(), 'ffmpeg-kit-next', project.property('VERSION_NAME').toString())
+
+    pom {
+        name = 'FFmpegKitNext for Animetail'
+        description = 'FFmpegKitNext built with FFmpeg 9.1 for Animetail.'
+        inceptionYear = '2026'
+        url = repoUrl
+        licenses {
+            license {
+                name = 'GNU Lesser General Public License version 3'
+                url = 'https://www.gnu.org/licenses/lgpl-3.0.txt'
+                distribution = 'repo'
+            }
+        }
+        developers {
+            developer {
+                id = maintainer
+                name = maintainer
+                url = "https://github.com/${maintainer}/"
+            }
+            developer {
+                id = 'tanersener'
+                name = 'Taner Sener'
+                url = 'https://github.com/tanersener/'
+            }
+        }
+        scm {
+            url = repoUrl
+            connection = "scm:git:${repoUrl.replace('https://', 'git://')}.git"
+            developerConnection = "scm:git:${repoUrl.replace('https://github.com/', 'ssh://git@github.com/')}.git"
+        }
+    }
 }
 
 dependencies {

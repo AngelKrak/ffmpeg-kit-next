@@ -1,5 +1,19 @@
 # FFmpegKitNext
 
+> **This fork** builds the Android library used by [Animetail](https://github.com/Animetailapp/Animetail), with FFmpeg
+> 9.1 and the `force_mpegts` HLS option (`patches/`). Only the Android build is maintained here. It is published as
+> `io.github.angelkrak:ffmpeg-kit-next` and keeps the `com.arthenica.ffmpegkit` package.
+>
+> * Configuration: see `.github/workflows/android-release.yml` (LGPL, no GPL libraries; encoders limited to `mjpeg`,
+>   `png` and `pcm_s16le`).
+> * A `v*` tag builds the AAR, attaches it to a GitHub release and publishes it to Maven Central when the secrets
+>   `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY_BASE64`, `SIGNING_KEY_ID` and `SIGNING_KEY_PASSWORD`
+>   are set.
+> * A new maintainer sets `PUBLISH_GROUP`, `PUBLISH_REPO_URL` and `PUBLISH_MAINTAINER` in `android/gradle.properties` to
+>   their own Central namespace and adds the secrets; neither follows a repository transfer.
+> * When updating FFmpeg, merge the new `fftools` into `android/ffmpeg-kit-next-android-lib/src/main/cpp/fftools`
+>   (three-way merge against the previous tag) and check that the patches still apply.
+
 <img src="https://raw.githubusercontent.com/arthenica/ffmpeg-kit-next/main/docs/assets/ffmpeg-kit-next-icon-v5.png" width="240">
 
 `FFmpegKitNext` is the official continuation of `FFmpegKit`.
