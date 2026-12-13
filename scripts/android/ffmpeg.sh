@@ -434,6 +434,12 @@ else
   "${BASEDIR}/scripts/android/ffmpeg-kit-protocols-test.sh" "${BASEDIR}" "${BASEDIR}/src/${LIB_NAME}" 1>>"${BASEDIR}"/build.log 2>&1 || return 1
 fi
 
+# 3. Apply the patches in patches/, on the files restored above
+for patch in "${BASEDIR}"/patches/*.patch; do
+  git apply "${patch}" 1>>"${BASEDIR}"/build.log 2>&1 || return 1
+  echo -e "\nINFO: Applied $(basename "${patch}")\n" 1>>"${BASEDIR}"/build.log 2>&1
+done
+
 ###################################################################
 
 ./configure \
@@ -471,6 +477,9 @@ fi
   --disable-neon-clobber-test \
   --disable-programs \
   --disable-doc \
+  --disable-encoders \
+  --enable-encoder=mjpeg,png,pcm_s16le \
+  --disable-devices \
   --disable-htmlpages \
   --disable-manpages \
   --disable-podpages \
