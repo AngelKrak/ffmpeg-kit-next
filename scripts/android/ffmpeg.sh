@@ -478,7 +478,7 @@ done
   --disable-programs \
   --disable-doc \
   --disable-encoders \
-  --enable-encoder=mjpeg,png,pcm_s16le \
+  --enable-encoder=mjpeg,png,pcm_s16le,h264_mediacodec,hevc_mediacodec,aac,mov_text,srt,ass,webvtt \
   --disable-devices \
   --disable-htmlpages \
   --disable-manpages \
