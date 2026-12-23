@@ -1,0 +1,38 @@
+--- a/libavcodec/mediacodecenc.c
++++ b/libavcodec/mediacodecenc.c
+@@ -95,6 +95,8 @@
+     AVCond output_cond;
+     int encode_status;
+     AVFifo *async_output;
++    // Guarded by input_mutex: an output is waiting while no input is free
++    int output_ready;
+ 
+     int qp_i_min;
+     int qp_p_min;
+@@ -303,6 +305,11 @@
+         ff_cond_signal(&s->output_cond);
+     ff_mutex_unlock(&s->output_mutex);
+ 
++    ff_mutex_lock(&s->input_mutex);
++    s->output_ready = 1;
++    ff_cond_signal(&s->input_cond);
++    ff_mutex_unlock(&s->input_mutex);
++
+     if (ret < 0)
+         on_error(codec, userdata, ret, "av_fifo_write failed");
+ }
+@@ -773,6 +780,14 @@
+             break;
+         }
+ 
++        // The codec may not free an input until its outputs are released, so
++        // waiting here without draining them can block forever.
++        if (s->output_ready) {
++            s->output_ready = 0;
++            ff_mutex_unlock(&s->input_mutex);
++            return AVERROR(EAGAIN);
++        }
++
+         if (n < 0 && !s->encode_status)
+             ff_cond_wait(&s->input_cond, &s->input_mutex);
+     }
